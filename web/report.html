@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bastawisy | System Report</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Report header -->
+    <header>
+        <h1>BASTAWISY REPORT</h1>
+        <p>System Activity - Last Hour</p>
+        <a href="index.html">Back to Dashboard</a>
+    </header>
+
+    <main>
+
+        <!-- Report information -->
+        <section class="prediction">
+            <h2>Report Summary</h2>
+            <p id="report-time">Loading...</p>
+            <p id="sample-count">Samples: --</p>
+        </section>
+
+        <!-- Resource statistics -->
+        <section class="metrics">
+
+            <div class="metric">
+                <h3>Average CPU</h3>
+                <span id="avg-cpu">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Maximum CPU</h3>
+                <span id="max-cpu">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Average RAM</h3>
+                <span id="avg-ram">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Maximum RAM</h3>
+                <span id="max-ram">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Average Disk</h3>
+                <span id="avg-disk">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Total Alerts</h3>
+                <span id="total-alerts">--</span>
+            </div>
+
+        </section>
+
+        <!-- Resource usage graph -->
+        <section class="prediction">
+            <h2>Resource Usage History</h2>
+            <canvas id="resource-chart" width="800" height="300"
+                style="width: 100%; height: auto;">
+            </canvas>
+        </section>
+
+        <!-- Alerts recorded during the last hour -->
+        <section class="alerts">
+            <h2>Last Hour Alerts</h2>
+            <ul id="report-alerts">
+                <li>Loading alerts...</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Bastawisy | Operating Systems Project</p>
+    </footer>
+
+    <script src="report.js"></script>
+
+</body>
+</html>

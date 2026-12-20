@@ -1,0 +1,174 @@
+
+/* Global website settings */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #0f172a;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* Dashboard header */
+header {
+    text-align: center;
+    padding: 30px;
+    background: #111827;
+    border-bottom: 1px solid #334155;
+}
+
+header h1 {
+    color: #38bdf8;
+    font-size: 36px;
+    letter-spacing: 5px;
+}
+
+header p {
+    color: #94a3b8;
+    margin-top: 10px;
+}
+
+/* Main dashboard layout */
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+    display: grid;
+    gap: 20px;
+}
+
+/* Bastawisy character card */
+.pet-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+}
+
+.pet-card img {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin: 20px auto;
+}
+
+#mood {
+    color: #4ade80;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+#message {
+    color: #cbd5e1;
+}
+
+#ascii-face {
+    color: #94a3b8;
+    margin-top: 15px;
+    font-size: 16px;
+}
+
+/* System metric cards */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.metric {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.metric:hover {
+    border-color: #38bdf8;
+    transform: translateY(-3px);
+}
+
+.metric h3 {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.metric span {
+    color: #38bdf8;
+    font-size: 26px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* Prediction and alert sections */
+.prediction,
+.alerts {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.prediction h2,
+.alerts h2 {
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+#prediction {
+    color: #fbbf24;
+}
+
+#alert-list {
+    list-style: none;
+}
+
+#alert-list li {
+    background: #0f172a;
+    border-left: 3px solid #f87171;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+}
+
+/* Mood colors for JavaScript */
+.happy    { color: #4ade80 !important; }
+.tired    { color: #fb923c !important; }
+.hungry   { color: #facc15 !important; }
+.feverish { color: #f87171 !important; }
+.scared   { color: #ef4444 !important; }
+.worried  { color: #c084fc !important; }
+.sleeping { color: #60a5fa !important; }
+
+/* Website footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Responsive layout for small screens */
+@media (max-width: 600px) {
+    main {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    .pet-card img {
+        width: 160px;
+        height: 160px;
+    }
+}
+
