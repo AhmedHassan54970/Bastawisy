@@ -163,6 +163,7 @@ async function updateMetrics() {
         }
 
         // Detect and display Bastawisy's current mood
+       data.predictedProblem = await updatePrediction();
         setMood(detectMood(data));
 
     } catch (error) {
@@ -219,3 +220,30 @@ updateAlerts();
 
 setInterval(updateMetrics, 5000);
 setInterval(updateAlerts, 5000);
+
+// Read the Brain prediction
+async function updatePrediction() {
+    try {
+        const response = await fetch("../data/prediction.json", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Prediction unavailable");
+        }
+
+        const prediction = await response.json();
+
+        // Display the prediction reason
+        document.getElementById("prediction").textContent =
+            prediction.reason;
+
+        return prediction.mood === "worried";
+
+    } catch (error) {
+        document.getElementById("prediction").textContent =
+            "Waiting for Brain prediction...";
+
+        return false;
+    }
+}
