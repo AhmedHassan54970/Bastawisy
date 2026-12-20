@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bastawisy | System Pet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Dashboard header -->
+    <header>
+        <h1>BASTAWISY</h1>
+        <p>Your Operating System Companion</p>
+    </header>
+
+    <main>
+
+        <!-- Bastawisy character and current mood -->
+        <section class="pet-card">
+            <h2>Meet Bastawisy</h2>
+
+            <img id="pet-image"
+                 src="images/happy.png"
+                 alt="Bastawisy the cat">
+
+            <h2 id="mood">Happy</h2>
+            <p id="message">El donya tamam ya basha!</p>
+
+            <pre id="ascii-face">
+ /\_/\
+( ^.^ )
+ /   \
+            </pre>
+        </section>
+
+        <!-- Live system metrics -->
+        <section class="metrics">
+
+            <div class="metric">
+                <h3>CPU Usage</h3>
+                <span id="cpu">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>RAM Usage</h3>
+                <span id="ram">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Disk Usage</h3>
+                <span id="disk">--%</span>
+            </div>
+
+            <div class="metric">
+                <h3>Load Average</h3>
+                <span id="load">--</span>
+            </div>
+
+            <div class="metric">
+                <h3>Network RX</h3>
+                <span id="rx">--</span>
+            </div>
+
+            <div class="metric">
+                <h3>Network TX</h3>
+                <span id="tx">--</span>
+            </div>
+
+            <div class="metric">
+                <h3>Zombie Processes</h3>
+                <span id="zombies">--</span>
+            </div>
+
+        </section>
+
+        <!-- Prediction section -->
+        <section class="prediction">
+            <h2>Brain Prediction</h2>
+            <p id="prediction">Waiting for system data...</p>
+        </section>
+
+        <!-- Last five system and security alerts -->
+        <section class="alerts">
+            <h2>Recent Alerts</h2>
+            <ul id="alert-list">
+                <li>Waiting for alerts...</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Bastawisy | Operating Systems Project</p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
