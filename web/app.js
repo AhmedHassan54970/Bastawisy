@@ -1,4 +1,9 @@
 
+// System thresholds
+const CPU_CORES = 20;
+const CPU_THRESHOLD = 70;
+const LOAD_THRESHOLD = CPU_CORES * 0.70;
+
 // Bastawisy's seven moods and messages
 const moods = {
     happy: {
@@ -64,7 +69,8 @@ function detectMood(data) {
         return "hungry";
     }
 
-    if (data.cpu > 70 || data.highLoad) {
+    if (data.cpu > CPU_THRESHOLD ||
+        data.load > LOAD_THRESHOLD) {
         return "tired";
     }
 
@@ -79,7 +85,7 @@ function detectMood(data) {
     return "happy";
 }
 
-// Initial mood when the website opens
+// Initial mood
 setMood("happy");
 
 // Read the latest system measurements
@@ -114,7 +120,7 @@ async function updateMetrics() {
             zombies: Number(latest[7])
         };
 
-        // Update the dashboard metrics
+        // Update dashboard metrics
         document.getElementById("cpu").textContent =
             data.cpu + "%";
 
@@ -136,7 +142,7 @@ async function updateMetrics() {
         document.getElementById("zombies").textContent =
             data.zombies;
 
-        // Avoid treating old measurements as live data
+        // Check whether collector data is outdated
         const age = Date.now() / 1000 - data.timestamp;
 
         if (age > 20) {
@@ -155,15 +161,21 @@ async function updateMetrics() {
 
             if (i < rows.length - 1) {
                 const next = rows[i + 1].split(",");
-                if (Number(next[0]) - Number(row[0]) > 15) break;
+
+                if (Number(next[0]) - Number(row[0]) > 15) {
+                    break;
+                }
             }
 
             data.idleSeconds =
                 data.timestamp - Number(row[0]);
         }
 
-        // Detect and display Bastawisy's current mood
-       data.predictedProblem = await updatePrediction();
+        // Read Brain and Guard results
+        data.predictedProblem = await updatePrediction();
+        data.securityAlert = await updateSecurity();
+
+        // Update Bastawisy's mood
         setMood(detectMood(data));
 
     } catch (error) {
@@ -214,13 +226,6 @@ async function updateAlerts() {
     }
 }
 
-// Refresh the dashboard every five seconds
-updateMetrics();
-updateAlerts();
-
-setInterval(updateMetrics, 5000);
-setInterval(updateAlerts, 5000);
-
 // Read the Brain prediction
 async function updatePrediction() {
     try {
@@ -234,7 +239,6 @@ async function updatePrediction() {
 
         const prediction = await response.json();
 
-        // Display the prediction reason
         document.getElementById("prediction").textContent =
             prediction.reason;
 
@@ -247,3 +251,31 @@ async function updatePrediction() {
         return false;
     }
 }
+
+// Read the Guard security status
+async function updateSecurity() {
+    try {
+        const response = await fetch("../data/security.json", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Guard unavailable");
+        }
+
+        const security = await response.json();
+
+        return security.securityAlert === true;
+
+    } catch (error) {
+        console.error("Guard connection error:", error);
+        return false;
+    }
+}
+
+// Refresh the dashboard every five seconds
+updateMetrics();
+updateAlerts();
+
+setInterval(updateMetrics, 5000);
+setInterval(updateAlerts, 5000);
