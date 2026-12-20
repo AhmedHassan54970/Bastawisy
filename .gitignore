@@ -1,0 +1,10 @@
+# Runtime measurements and temporary logs
+/data/
+
+# Temporary stress test file
+big.tmp
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
