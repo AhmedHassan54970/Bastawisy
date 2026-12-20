@@ -1,88 +1,85 @@
 
 #!/bin/bash
 
-# Use English output and standard decimal formatting
+# Use standard English output
 export LC_ALL=C
 
 # Move to the main project directory
 cd "$(dirname "$0")/.." || exit 1
 
-# Create the data directory if it does not exist
 mkdir -p data
 
-# Define the history and alert file paths
+# Define log files
 LOG="data/history.csv"
 ALERTS="data/alerts.log"
 
-# Create the alerts file if it does not exist
 touch "$ALERTS"
 
-# Write CSV headers if the history file is empty or missing
+# Calculate system load threshold
+CPU_CORES=$(nproc)
+LOAD_THRESHOLD=$(awk -v cores="$CPU_CORES" \
+    'BEGIN {printf "%.2f", cores * 0.70}')
+
+# Initialize the CSV header
 if [ ! -s "$LOG" ]; then
     echo "timestamp,cpu,ram,disk,rx,tx,load,zombies" > "$LOG"
 fi
 
-# Define a function to display and save alerts
+# Display and save alerts
 alert() {
     echo "$(date '+%F %T') | $1" | tee -a "$ALERTS"
 }
 
-# Start an infinite monitoring loop
+# Start the monitoring loop
 while true; do
 
-    # Get the current Unix timestamp
     timestamp=$(date +%s)
 
-    # Calculate CPU usage by subtracting idle CPU from 100
-    # Use the second measurement for better accuracy
+    # Collect CPU and RAM usage
     cpu=$(top -bn2 -d 1 | awk '/%Cpu/ {v=100-$8} END {printf "%.2f",v}')
-
-    # Calculate the percentage of used RAM
     ram=$(free -m | awk '/^Mem:/ {printf "%.2f",$3/$2*100}')
 
-    # Get disk usage percentage and remove the % symbol
+    # Collect disk usage
     disk=$(df / | awk 'NR==2 {gsub(/%/,"",$5); print $5}')
 
-    # Calculate total received network bytes
-    # Exclude the loopback interface
+    # Collect network traffic, excluding loopback
     rx=$(awk 'NR>2 && $1!="lo:" {sum+=$2} END {printf "%.0f",sum}' /proc/net/dev)
-
-    # Calculate total transmitted network bytes
-    # Exclude the loopback interface
     tx=$(awk 'NR>2 && $1!="lo:" {sum+=$10} END {printf "%.0f",sum}' /proc/net/dev)
 
-    # Get the system load average for the last minute
+    # Collect system load and zombie processes
     load=$(awk '{print $1}' /proc/loadavg)
-
-    # Count processes in the zombie state
     zombies=$(ps -eo stat | awk '/^Z/ {n++} END {print n+0}')
 
-    # Display the collected metrics and append them to the CSV
+    # Save measurements
     echo "$timestamp,$cpu,$ram,$disk,$rx,$tx,$load,$zombies" | tee -a "$LOG"
 
-    # Check whether CPU usage exceeds 70%
+    # Check CPU usage
     if awk -v v="$cpu" 'BEGIN {exit !(v > 70)}'; then
         alert "TIRED - High CPU usage: $cpu%"
     fi
 
-    # Check whether RAM usage exceeds 80%
+    # Check system load
+    if awk -v v="$load" -v limit="$LOAD_THRESHOLD" \
+        'BEGIN {exit !(v > limit)}'; then
+        alert "TIRED - High system load: $load (Threshold: $LOAD_THRESHOLD)"
+    fi
+
+    # Check RAM usage
     if awk -v v="$ram" 'BEGIN {exit !(v > 80)}'; then
         alert "WARNING - High RAM usage: $ram%"
     fi
 
-    # Check whether disk usage exceeds 85%
+    # Check disk usage
     if [ "$disk" -gt 85 ]; then
         alert "HUNGRY - Low disk space: $disk%"
     fi
 
-    # Check whether at least one zombie process exists
+    # Check for zombie processes
     if [ "$zombies" -ge 1 ]; then
         alert "FEVERISH - Zombie processes detected: $zombies"
     fi
 
-    # Wait four seconds before the next measurement
-    # CPU sampling takes approximately one additional second
+    # Wait before collecting again
     sleep 4
 
-# Repeat the monitoring loop
 done
