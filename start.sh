@@ -10,6 +10,12 @@ if ss -H -ltn 'sport = :8080' | grep -q .; then
     exit 1
 fi
 
+# Create the security baseline on first startup
+if [ ! -f data/file_baseline.sha256 ]; then
+    sha256sum guard/protected.conf > data/file_baseline.sha256 || exit 1
+    echo "Security baseline created."
+fi
+
 pids=()
 
 # Stop background services when exiting
