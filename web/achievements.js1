@@ -1,0 +1,34 @@
+// Achievement definitions
+const achievements = [
+    {
+        id: "healthy",
+        icon: "❤️",
+        name: "Healthy Cat",
+        description: "24 hours without Feverish",
+        target: 86400
+    },
+    {
+        id: "secure",
+        icon: "🛡️",
+        name: "Safe & Secure",
+        description: "24 hours without security alerts",
+        target: 86400
+    },
+    {
+        id: "happy",
+        icon: "😺",
+        name: "Happy Cat",
+        description: "1 hour of continuous happiness",
+        target: 3600
+    }
+];
+
+// Create the achievements section
+const achievementSection = document.createElement("section");
+achievementSection.className = "achievements";
+
+achievementSection.innerHTML = `
+    <h2>🏆 Bastawisy Achievements</h2>
+    <p class="achievement-subtitle">
+        Earn achievements through real system monitoring.
+    </p>
