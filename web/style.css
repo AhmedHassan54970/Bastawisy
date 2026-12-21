@@ -78,7 +78,6 @@ main {
    Demo Mode controls
    ========================================== */
 
-/* Demo Mode container */
 .demo-controls {
     margin: 20px auto 5px;
     padding: 15px;
@@ -88,7 +87,7 @@ main {
     border-radius: 12px;
 }
 
-/* Real Mode and Demo Mode toggle button */
+/* Real Mode and Demo Mode toggle */
 #mode-toggle {
     background: #38bdf8;
     color: #0f172a;
@@ -101,7 +100,6 @@ main {
     transition: 0.2s;
 }
 
-/* Toggle button hover effect */
 #mode-toggle:hover {
     background: #7dd3fc;
     transform: translateY(-2px);
@@ -115,12 +113,11 @@ main {
     margin-top: 12px;
 }
 
-/* Highlight active Demo Mode */
 #mode-status.demo-active {
     color: #fbbf24;
 }
 
-/* Manual mood buttons container */
+/* Manual mood selection buttons */
 #demo-buttons {
     display: flex;
     flex-wrap: wrap;
@@ -135,7 +132,6 @@ main {
     display: none;
 }
 
-/* Shared mood button design */
 #demo-buttons button {
     background: #1e293b;
     color: #f1f5f9;
@@ -148,13 +144,11 @@ main {
     transition: 0.2s;
 }
 
-/* Mood button hover effect */
 #demo-buttons button:hover {
     background: #334155;
     transform: translateY(-3px);
 }
 
-/* Mood button click effect */
 #demo-buttons button:active {
     transform: scale(0.95);
 }
@@ -200,6 +194,34 @@ main {
     font-size: 12px;
     line-height: 1.5;
     margin-top: 15px;
+}
+
+/* ==========================================
+   Bonus feature: Mood Sound
+   ========================================== */
+
+/* Sound toggle button */
+#sound-toggle {
+    display: block;
+    margin: 15px auto 0;
+    padding: 10px 20px;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#sound-toggle:hover {
+    background: #334155;
+    transform: translateY(-2px);
+}
+
+#sound-toggle:active {
+    transform: scale(0.95);
 }
 
 /* ==========================================
@@ -302,7 +324,6 @@ footer {
         height: 160px;
     }
 
-    /* Adjust Demo Mode controls for mobile screens */
     .demo-controls {
         padding: 12px;
     }
@@ -313,6 +334,11 @@ footer {
 
     #demo-buttons button {
         padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    #sound-toggle {
+        padding: 8px 16px;
         font-size: 12px;
     }
 }
