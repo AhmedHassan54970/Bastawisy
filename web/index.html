@@ -22,13 +22,47 @@
         <section class="pet-card">
             <h2>Meet Bastawisy</h2>
 
+            <!-- Real Mode and Demo Mode controls -->
+            <div class="demo-controls">
+
+                <!-- Toggle between real and simulated moods -->
+                <button id="mode-toggle" type="button">
+                    Enable Demo Mode
+                </button>
+
+                <!-- Display the current operating mode -->
+                <p id="mode-status">
+                    Real Mode - Live Monitoring
+                </p>
+
+                <!-- Manual mood selection buttons -->
+                <div id="demo-buttons" hidden>
+                    <button type="button" data-mood="happy">Happy</button>
+                    <button type="button" data-mood="tired">Tired</button>
+                    <button type="button" data-mood="hungry">Hungry</button>
+                    <button type="button" data-mood="feverish">Feverish</button>
+                    <button type="button" data-mood="scared">Scared</button>
+                    <button type="button" data-mood="worried">Worried</button>
+                    <button type="button" data-mood="sleeping">Sleeping</button>
+                </div>
+
+                <!-- Explain that demo moods are simulated -->
+                <p id="demo-notice" hidden>
+                    Simulated mood only. System metrics and security alerts remain live.
+                </p>
+
+            </div>
+
+            <!-- Bastawisy's current image -->
             <img id="pet-image"
                  src="images/happy.png"
                  alt="Bastawisy the cat">
 
+            <!-- Current mood and personality message -->
             <h2 id="mood">Happy</h2>
             <p id="message">El donya tamam ya basha!</p>
 
+            <!-- ASCII representation of Bastawisy -->
             <pre id="ascii-face">
  /\_/\
 ( ^.^ )
@@ -92,10 +126,12 @@
 
     </main>
 
+    <!-- Dashboard footer -->
     <footer>
         <p>Bastawisy | Operating Systems Project</p>
     </footer>
 
+    <!-- Load dashboard logic -->
     <script src="app.js"></script>
 
 </body>

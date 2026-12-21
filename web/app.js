@@ -4,6 +4,9 @@ const CPU_CORES = 20;
 const CPU_THRESHOLD = 70;
 const LOAD_THRESHOLD = CPU_CORES * 0.70;
 
+// Demo Mode is disabled by default
+let demoMode = false;
+
 // Bastawisy's seven moods and messages
 const moods = {
     happy: {
@@ -85,6 +88,84 @@ function detectMood(data) {
     return "happy";
 }
 
+// ==========================================
+// Demo Mode controls
+// ==========================================
+
+// Get Demo Mode interface elements
+const modeToggle = document.getElementById("mode-toggle");
+const modeStatus = document.getElementById("mode-status");
+const demoButtons = document.getElementById("demo-buttons");
+const demoNotice = document.getElementById("demo-notice");
+
+// Switch between Real Mode and Demo Mode
+modeToggle.addEventListener("click", () => {
+
+    // Reverse the current operating mode
+    demoMode = !demoMode;
+
+    if (demoMode) {
+
+        // Enable manual mood selection
+        modeToggle.textContent = "Disable Demo Mode";
+        modeStatus.textContent = "Demo Mode - Simulated Mood";
+
+        demoButtons.hidden = false;
+        demoNotice.hidden = false;
+
+        modeStatus.classList.add("demo-active");
+
+        // Start the demonstration with Happy mood
+        setMood("happy");
+
+    } else {
+
+        // Restore automatic mood detection
+        modeToggle.textContent = "Enable Demo Mode";
+        modeStatus.textContent = "Real Mode - Live Monitoring";
+
+        demoButtons.hidden = true;
+        demoNotice.hidden = true;
+
+        modeStatus.classList.remove("demo-active");
+
+        // Wait for fresh system data
+        document.getElementById("mood").textContent =
+            "Updating...";
+        document.getElementById("mood").className = "";
+
+        document.getElementById("message").textContent =
+            "Restoring live system mood...";
+
+        document.getElementById("ascii-face").textContent = "";
+
+        // Refresh real system conditions immediately
+        updateMetrics();
+        updateAlerts();
+    }
+});
+
+// Handle manual mood selection
+demoButtons.querySelectorAll("[data-mood]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        // Manual selection is allowed only in Demo Mode
+        if (!demoMode) return;
+
+        const selectedMood = button.dataset.mood;
+
+        // Validate and display the selected mood
+        if (Object.hasOwn(moods, selectedMood)) {
+            setMood(selectedMood);
+        }
+    });
+});
+
+// ==========================================
+// Live system monitoring
+// ==========================================
+
 // Initial mood
 setMood("happy");
 
@@ -120,7 +201,7 @@ async function updateMetrics() {
             zombies: Number(latest[7])
         };
 
-        // Update dashboard metrics
+        // Update real metrics in both operating modes
         document.getElementById("cpu").textContent =
             data.cpu + "%";
 
@@ -146,9 +227,23 @@ async function updateMetrics() {
         const age = Date.now() / 1000 - data.timestamp;
 
         if (age > 20) {
-            document.getElementById("message").textContent =
-                "Collector is offline or data is outdated.";
+
+            // Do not overwrite the simulated personality
+            if (!demoMode) {
+                document.getElementById("message").textContent =
+                    "Collector is offline or data is outdated.";
+            } else {
+                demoNotice.textContent =
+                    "Simulated mood. Collector data is outdated.";
+            }
+
             return;
+        }
+
+        // Restore the normal demo notice when data is fresh
+        if (demoMode) {
+            demoNotice.textContent =
+                "Simulated mood only. System metrics and security alerts remain live.";
         }
 
         // Check for continuous low CPU activity
@@ -171,22 +266,30 @@ async function updateMetrics() {
                 data.timestamp - Number(row[0]);
         }
 
-        // Read Brain and Guard results
+        // Read real Brain and Guard results
         data.predictedProblem = await updatePrediction();
         data.securityAlert = await updateSecurity();
 
-        // Update Bastawisy's mood
-        setMood(detectMood(data));
+        // Automatically change mood only in Real Mode
+        if (!demoMode) {
+            setMood(detectMood(data));
+        }
 
     } catch (error) {
         console.error("Collector connection error:", error);
 
-        document.getElementById("message").textContent =
-            "Waiting for collector data...";
+        // Preserve the manually selected demo mood
+        if (!demoMode) {
+            document.getElementById("message").textContent =
+                "Waiting for collector data...";
+        } else {
+            demoNotice.textContent =
+                "Simulated mood. Collector data is unavailable.";
+        }
     }
 }
 
-// Read and display the last five alerts
+// Read and display the last five real alerts
 async function updateAlerts() {
     try {
         const response = await fetch("../data/alerts.log", {
@@ -226,7 +329,7 @@ async function updateAlerts() {
     }
 }
 
-// Read the Brain prediction
+// Read the real Brain prediction
 async function updatePrediction() {
     try {
         const response = await fetch("../data/prediction.json", {
@@ -252,7 +355,7 @@ async function updatePrediction() {
     }
 }
 
-// Read the Guard security status
+// Read the real Guard security status
 async function updateSecurity() {
     try {
         const response = await fetch("../data/security.json", {
@@ -274,6 +377,7 @@ async function updateSecurity() {
 }
 
 // Refresh the dashboard every five seconds
+// Monitoring continues in both operating modes
 updateMetrics();
 updateAlerts();
 
