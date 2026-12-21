@@ -74,7 +74,138 @@ main {
     font-size: 16px;
 }
 
-/* System metric cards */
+/* ==========================================
+   Demo Mode controls
+   ========================================== */
+
+/* Demo Mode container */
+.demo-controls {
+    margin: 20px auto 5px;
+    padding: 15px;
+    max-width: 650px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+/* Real Mode and Demo Mode toggle button */
+#mode-toggle {
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Toggle button hover effect */
+#mode-toggle:hover {
+    background: #7dd3fc;
+    transform: translateY(-2px);
+}
+
+/* Current operating mode */
+#mode-status {
+    color: #4ade80;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+/* Highlight active Demo Mode */
+#mode-status.demo-active {
+    color: #fbbf24;
+}
+
+/* Manual mood buttons container */
+#demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Hide demo controls in Real Mode */
+#demo-buttons[hidden],
+#demo-notice[hidden] {
+    display: none;
+}
+
+/* Shared mood button design */
+#demo-buttons button {
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Mood button hover effect */
+#demo-buttons button:hover {
+    background: #334155;
+    transform: translateY(-3px);
+}
+
+/* Mood button click effect */
+#demo-buttons button:active {
+    transform: scale(0.95);
+}
+
+/* Keyboard accessibility */
+.demo-controls button:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 3px;
+}
+
+/* Individual mood button colors */
+#demo-buttons button[data-mood="happy"] {
+    color: #4ade80;
+}
+
+#demo-buttons button[data-mood="tired"] {
+    color: #fb923c;
+}
+
+#demo-buttons button[data-mood="hungry"] {
+    color: #facc15;
+}
+
+#demo-buttons button[data-mood="feverish"] {
+    color: #f87171;
+}
+
+#demo-buttons button[data-mood="scared"] {
+    color: #ef4444;
+}
+
+#demo-buttons button[data-mood="worried"] {
+    color: #c084fc;
+}
+
+#demo-buttons button[data-mood="sleeping"] {
+    color: #60a5fa;
+}
+
+/* Demo Mode simulation notice */
+#demo-notice {
+    color: #fbbf24;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 15px;
+}
+
+/* ==========================================
+   System metric cards
+   ========================================== */
+
 .metrics {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -170,5 +301,18 @@ footer {
         width: 160px;
         height: 160px;
     }
-}
 
+    /* Adjust Demo Mode controls for mobile screens */
+    .demo-controls {
+        padding: 12px;
+    }
+
+    #demo-buttons {
+        gap: 8px;
+    }
+
+    #demo-buttons button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
