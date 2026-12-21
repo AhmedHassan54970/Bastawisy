@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 cd "$(dirname "$0")/.." || exit 1
@@ -58,5 +57,7 @@ while true; do
     echo "$(date +%s),$security_status" >> "$HISTORY"
 
     sleep 10
+
+done
 
 
