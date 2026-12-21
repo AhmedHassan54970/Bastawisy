@@ -10,7 +10,16 @@ ALERTS="data/alerts.log"
 STATUS="data/security.json"
 
 # Collect listening ports with process information
-SOCKETS=$(ss -H -tulnp)
+# Collect listening ports and handle collection failures
+if ! SOCKETS=$(ss -H -tulnp); then
+
+    echo "Error: Unable to collect listening ports."
+
+    echo '{"securityAlert":null,"reason":"Port check unavailable"}' > "$STATUS"
+
+    exit 2
+
+fi
 
 printf '%s\n' "$SOCKETS" |
     awk 'NF >= 5 {print $1, $5}' |
