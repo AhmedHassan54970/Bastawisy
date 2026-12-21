@@ -92,7 +92,6 @@ function detectMood(data) {
 // Demo Mode controls
 // ==========================================
 
-// Get Demo Mode interface elements
 const modeToggle = document.getElementById("mode-toggle");
 const modeStatus = document.getElementById("mode-status");
 const demoButtons = document.getElementById("demo-buttons");
@@ -101,12 +100,10 @@ const demoNotice = document.getElementById("demo-notice");
 // Switch between Real Mode and Demo Mode
 modeToggle.addEventListener("click", () => {
 
-    // Reverse the current operating mode
     demoMode = !demoMode;
 
     if (demoMode) {
 
-        // Enable manual mood selection
         modeToggle.textContent = "Disable Demo Mode";
         modeStatus.textContent = "Demo Mode - Simulated Mood";
 
@@ -115,12 +112,10 @@ modeToggle.addEventListener("click", () => {
 
         modeStatus.classList.add("demo-active");
 
-        // Start the demonstration with Happy mood
         setMood("happy");
 
     } else {
 
-        // Restore automatic mood detection
         modeToggle.textContent = "Enable Demo Mode";
         modeStatus.textContent = "Real Mode - Live Monitoring";
 
@@ -129,9 +124,9 @@ modeToggle.addEventListener("click", () => {
 
         modeStatus.classList.remove("demo-active");
 
-        // Wait for fresh system data
         document.getElementById("mood").textContent =
             "Updating...";
+
         document.getElementById("mood").className = "";
 
         document.getElementById("message").textContent =
@@ -139,7 +134,6 @@ modeToggle.addEventListener("click", () => {
 
         document.getElementById("ascii-face").textContent = "";
 
-        // Refresh real system conditions immediately
         updateMetrics();
         updateAlerts();
     }
@@ -150,12 +144,10 @@ demoButtons.querySelectorAll("[data-mood]").forEach(button => {
 
     button.addEventListener("click", () => {
 
-        // Manual selection is allowed only in Demo Mode
         if (!demoMode) return;
 
         const selectedMood = button.dataset.mood;
 
-        // Validate and display the selected mood
         if (Object.hasOwn(moods, selectedMood)) {
             setMood(selectedMood);
         }
@@ -163,14 +155,32 @@ demoButtons.querySelectorAll("[data-mood]").forEach(button => {
 });
 
 // ==========================================
+// Achievement integration
+// ==========================================
+
+// Forward the actual mood to the achievement system
+function reportAchievementMood(mood, timestamp) {
+    if (typeof trackHappyAchievement === "function") {
+        trackHappyAchievement(mood, timestamp);
+    }
+}
+
+// Prevent overlapping monitoring requests
+let metricsUpdating = false;
+
+// ==========================================
 // Live system monitoring
 // ==========================================
 
-// Initial mood
 setMood("happy");
 
 // Read the latest system measurements
 async function updateMetrics() {
+
+    if (metricsUpdating) return;
+
+    metricsUpdating = true;
+
     try {
         const response = await fetch("../data/history.csv", {
             cache: "no-store"
@@ -183,12 +193,23 @@ async function updateMetrics() {
         const csv = await response.text();
         const rows = csv.trim().split("\n").slice(1);
 
-        if (rows.length === 0) return;
+        if (rows.length === 0) {
+            reportAchievementMood("unknown", 0);
+            return;
+        }
 
         // Extract the latest measurement
         const latest = rows[rows.length - 1].split(",");
 
-        if (latest.length !== 8) return;
+        if (latest.length !== 8 ||
+            latest.some(value =>
+                !value.trim() ||
+                !Number.isFinite(Number(value))
+            )) {
+
+            reportAchievementMood("unknown", 0);
+            return;
+        }
 
         const data = {
             timestamp: Number(latest[0]),
@@ -226,9 +247,10 @@ async function updateMetrics() {
         // Check whether collector data is outdated
         const age = Date.now() / 1000 - data.timestamp;
 
-        if (age > 20) {
+        if (age > 20 || age < 0) {
 
-            // Do not overwrite the simulated personality
+            reportAchievementMood("unknown", 0);
+
             if (!demoMode) {
                 document.getElementById("message").textContent =
                     "Collector is offline or data is outdated.";
@@ -240,7 +262,7 @@ async function updateMetrics() {
             return;
         }
 
-        // Restore the normal demo notice when data is fresh
+        // Restore the normal demo notice
         if (demoMode) {
             demoNotice.textContent =
                 "Simulated mood only. System metrics and security alerts remain live.";
@@ -250,16 +272,23 @@ async function updateMetrics() {
         data.idleSeconds = 0;
 
         for (let i = rows.length - 1; i >= 0; i--) {
+
             const row = rows[i].split(",");
+
+            if (row.length !== 8 ||
+                !row[0].trim() ||
+                !row[1].trim() ||
+                !Number.isFinite(Number(row[0])) ||
+                !Number.isFinite(Number(row[1]))) break;
 
             if (Number(row[1]) >= 10) break;
 
             if (i < rows.length - 1) {
-                const next = rows[i + 1].split(",");
 
-                if (Number(next[0]) - Number(row[0]) > 15) {
-                    break;
-                }
+                const next = rows[i + 1].split(",");
+                const gap = Number(next[0]) - Number(row[0]);
+
+                if (gap > 15 || gap < 0) break;
             }
 
             data.idleSeconds =
@@ -270,15 +299,32 @@ async function updateMetrics() {
         data.predictedProblem = await updatePrediction();
         data.securityAlert = await updateSecurity();
 
+        // Detect the actual system mood
+        const realMood = detectMood(data);
+
+        // Track real happiness only when monitoring is valid
+        if (typeof data.predictedProblem === "boolean" &&
+            typeof data.securityAlert === "boolean" &&
+            Date.now() / 1000 - data.timestamp <= 20) {
+
+            reportAchievementMood(realMood, data.timestamp);
+
+        } else {
+
+            reportAchievementMood("unknown", 0);
+        }
+
         // Automatically change mood only in Real Mode
         if (!demoMode) {
-            setMood(detectMood(data));
+            setMood(realMood);
         }
 
     } catch (error) {
+
         console.error("Collector connection error:", error);
 
-        // Preserve the manually selected demo mood
+        reportAchievementMood("unknown", 0);
+
         if (!demoMode) {
             document.getElementById("message").textContent =
                 "Waiting for collector data...";
@@ -286,8 +332,16 @@ async function updateMetrics() {
             demoNotice.textContent =
                 "Simulated mood. Collector data is unavailable.";
         }
+
+    } finally {
+
+        metricsUpdating = false;
     }
 }
+
+// ==========================================
+// Recent alerts
+// ==========================================
 
 // Read and display the last five real alerts
 async function updateAlerts() {
@@ -313,23 +367,29 @@ async function updateAlerts() {
         list.replaceChildren();
 
         if (alerts.length === 0) {
+
             const item = document.createElement("li");
             item.textContent = "No alerts recorded.";
             list.appendChild(item);
         }
 
         alerts.forEach(alert => {
+
             const item = document.createElement("li");
             item.textContent = alert;
             list.appendChild(item);
         });
 
     } catch (error) {
+
         console.error("Alert connection error:", error);
     }
 }
 
-// Read the real Brain prediction
+// ==========================================
+// Brain prediction
+// ==========================================
+
 async function updatePrediction() {
     try {
         const response = await fetch("../data/prediction.json", {
@@ -345,17 +405,35 @@ async function updatePrediction() {
         document.getElementById("prediction").textContent =
             prediction.reason;
 
-        return prediction.mood === "worried";
+        // Check prediction freshness
+        const modified = Date.parse(
+            response.headers.get("Last-Modified") || ""
+        );
+
+        const age = (Date.now() - modified) / 1000;
+
+        if (!Number.isFinite(age) || age > 60 || age < 0) {
+            return null;
+        }
+
+        if (prediction.mood === "worried") return true;
+        if (prediction.mood === "happy") return false;
+
+        return null;
 
     } catch (error) {
+
         document.getElementById("prediction").textContent =
             "Waiting for Brain prediction...";
 
-        return false;
+        return null;
     }
 }
 
-// Read the real Guard security status
+// ==========================================
+// Guard security status
+// ==========================================
+
 async function updateSecurity() {
     try {
         const response = await fetch("../data/security.json", {
@@ -368,16 +446,62 @@ async function updateSecurity() {
 
         const security = await response.json();
 
-        return security.securityAlert === true;
+        // Preserve detected security alerts
+        if (security.securityAlert === true) {
+            return true;
+        }
+
+        // Verify the completed Guard monitoring result
+        const historyResponse = await fetch(
+            "../data/security_history.csv",
+            { cache: "no-store" }
+        );
+
+        if (!historyResponse.ok) return null;
+
+        const history = await historyResponse.text();
+
+        const rows = history.trim()
+            .split("\n")
+            .slice(1);
+
+        if (rows.length === 0) return null;
+
+        const latest = rows[rows.length - 1].split(",");
+
+        if (latest.length !== 2) return null;
+
+        const timestamp = Number(latest[0]);
+        const status = latest[1].trim();
+
+        const age = Date.now() / 1000 - timestamp;
+
+        if (!Number.isFinite(timestamp) ||
+            age > 25 || age < 0) {
+            return null;
+        }
+
+        if (status === "alert") return true;
+
+        if (status === "secure" &&
+            security.securityAlert === false) {
+            return false;
+        }
+
+        return null;
 
     } catch (error) {
+
         console.error("Guard connection error:", error);
-        return false;
+
+        return null;
     }
 }
 
-// Refresh the dashboard every five seconds
-// Monitoring continues in both operating modes
+// ==========================================
+// Automatic dashboard refresh
+// ==========================================
+
 updateMetrics();
 updateAlerts();
 

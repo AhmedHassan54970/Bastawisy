@@ -25,12 +25,10 @@
             <!-- Real Mode and Demo Mode controls -->
             <div class="demo-controls">
 
-                <!-- Toggle between real and simulated moods -->
                 <button id="mode-toggle" type="button">
                     Enable Demo Mode
                 </button>
 
-                <!-- Display the current operating mode -->
                 <p id="mode-status">
                     Real Mode - Live Monitoring
                 </p>
@@ -46,7 +44,7 @@
                     <button type="button" data-mood="sleeping">Sleeping</button>
                 </div>
 
-                <!-- Explain that demo moods are simulated -->
+                <!-- Demo Mode simulation notice -->
                 <p id="demo-notice" hidden>
                     Simulated mood only. System metrics and security alerts remain live.
                 </p>
@@ -110,7 +108,7 @@
 
         </section>
 
-        <!-- Prediction section -->
+        <!-- Brain prediction section -->
         <section class="prediction">
             <h2>Brain Prediction</h2>
             <p id="prediction">Waiting for system data...</p>
@@ -132,7 +130,11 @@
     </footer>
 
     <!-- Load dashboard logic -->
+    <script src="achievements.js"></script>
     <script src="app.js"></script>
+
+    <!-- Load mood sound effects -->
+    <script src="sound.js"></script>
 
 </body>
 </html>
