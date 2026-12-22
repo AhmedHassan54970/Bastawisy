@@ -111,4 +111,4 @@ else
 
     echo '{"securityAlert":false,"reason":"System is secure"}' > "$STATUS"
 
-fi.
+fi
